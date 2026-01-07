@@ -675,13 +675,6 @@
     });
 
     function handleDownloadCV() {
-      const resumePath = '../chandravadhanperika_Resume.docx';
-      const link = document.createElement('a');
-      link.href = resumePath;
-      link.download = 'chandravadhanperika_Resume.docx';
-      link.style.display = 'none';
-      document.body.appendChild(link);
-      
       const toast = document.createElement('div');
       toast.textContent = '📄 Downloading your CV...';
       toast.style.cssText = `
@@ -699,9 +692,37 @@
       `;
       document.body.appendChild(toast);
       
-      link.click();
-      document.body.removeChild(link);
-      setTimeout(() => toast.remove(), 3000);
+      // Direct download without fetch - most compatible approach
+      const resumePath = 'chandravadhanperika_Resume.docx';
+      const link = document.createElement('a');
+      link.href = resumePath;
+      link.download = 'chandravadhanperika_Resume.docx';
+      link.setAttribute('data-downloadurl', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document:chandravadhanperika_Resume.docx:' + resumePath);
+      
+      // Append to body
+      document.body.appendChild(link);
+      
+      // Trigger download with slight delay for better compatibility
+      setTimeout(() => {
+        link.dispatchEvent(new MouseEvent('click', {
+          bubbles: true,
+          cancelable: true,
+          view: window
+        }));
+      }, 50);
+      
+      // Cleanup
+      setTimeout(() => {
+        if (document.body.contains(link)) {
+          document.body.removeChild(link);
+        }
+      }, 200);
+      
+      setTimeout(() => {
+        if (document.body.contains(toast)) {
+          toast.remove();
+        }
+      }, 3000);
     }
 
     function showToast(e) {
